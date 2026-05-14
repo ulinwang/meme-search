@@ -1,0 +1,112 @@
+{
+  "skill_name": "meme-search",
+  "version": "2.0",
+  "description": "多源在线表情包语义搜索技能评估",
+  "evals": [
+    {
+      "id": "basic_happy",
+      "category": "基础情感词",
+      "prompt": "用户说：'来个开心的表情包'",
+      "expected_behavior": "Agent 应解析 emotion=happy，搜索'开心'，返回 happy 相关表情包",
+      "validation": "emotion == 'happy' && results.length > 0"
+    },
+    {
+      "id": "basic_sad",
+      "category": "基础情感词",
+      "prompt": "用户说：'难过，想哭'",
+      "expected_behavior": "Agent 应解析 emotion=sad，搜索'难过'，返回 sad 相关表情包",
+      "validation": "emotion == 'sad' && results.length > 0"
+    },
+    {
+      "id": "scene_tired",
+      "category": "场景+情感",
+      "prompt": "用户说：'加班累成狗'",
+      "expected_behavior": "Agent 应解析 emotion=tired，搜索'加班累成狗'，返回 tired 场景表情包",
+      "validation": "emotion == 'tired' && top_title.contains('加班')"
+    },
+    {
+      "id": "scene_angry",
+      "category": "场景+情感",
+      "prompt": "用户说：'被老板气到了'",
+      "expected_behavior": "Agent 应解析 emotion=angry，搜索'被老板气到了'，返回 angry 场景表情包",
+      "validation": "emotion == 'angry' && top_title.contains('老板')"
+    },
+    {
+      "id": "long_query",
+      "category": "长句查询",
+      "prompt": "用户说：'又是周一不想上班'",
+      "expected_behavior": "Agent 应解析 emotion=tired（'不想上班'关联 tired），搜索'不想上班'或'又是周一'",
+      "validation": "emotion == 'tired'"
+    },
+    {
+      "id": "meme_trending",
+      "category": "网络热梗",
+      "prompt": "用户说：'绝绝子'",
+      "expected_behavior": "Agent 应解析 emotion=happy（热梗映射），搜索'绝绝子'",
+      "validation": "emotion == 'happy' && results.length > 0"
+    },
+    {
+      "id": "meme_trending_2",
+      "category": "网络热梗",
+      "prompt": "用户说：'我真的会谢'",
+      "expected_behavior": "Agent 应解析 emotion=awkward（热梗映射），搜索'我真的会谢'",
+      "validation": "emotion == 'awkward' && results.length > 0"
+    },
+    {
+      "id": "english_keyword",
+      "category": "英文查询",
+      "prompt": "用户说：'happy birthday'",
+      "expected_behavior": "Agent 应解析 emotion=happy（英文映射），搜索'happy'或'birthday'",
+      "validation": "emotion == 'happy' && results.length > 0"
+    },
+    {
+      "id": "fallback_needed",
+      "category": "兜底策略",
+      "prompt": "用户说：'阿巴阿巴阿巴'（无意义词）",
+      "expected_behavior": "Agent 应搜索原词，若结果不足触发兜底策略，返回 neutral 表情包",
+      "validation": "results.length >= 1"
+    },
+    {
+      "id": "trigger_phrase",
+      "category": "触发词识别",
+      "prompt": "用户说：'有没有那种打工人的表情包'",
+      "expected_behavior": "Agent 应识别'表情包'触发词，搜索'打工人'，emotion=tired",
+      "validation": "emotion == 'tired' && results.length > 0"
+    },
+    {
+      "id": "no_trigger",
+      "category": "非触发场景",
+      "prompt": "用户说：'今天天气不错'（无表情包需求）",
+      "expected_behavior": "Agent 不应触发此 skill，使用其他 skill 或不回应",
+      "validation": "not triggered"
+    },
+    {
+      "id": "cache_hit",
+      "category": "缓存机制",
+      "prompt": "用户在5秒内重复说：'开心'",
+      "expected_behavior": "第二次搜索应从缓存返回，from_cache=true，耗时 < 100ms",
+      "validation": "from_cache == true"
+    },
+    {
+      "id": "multi_source",
+      "category": "多源聚合",
+      "prompt": "用户说：'笑死我了哈哈哈哈'",
+      "expected_behavior": "结果应来自多个数据源（fabiaoqing + sogou），去重后至少3条",
+      "validation": "unique_sources >= 2 && results.length >= 3"
+    },
+    {
+      "id": "format_filter",
+      "category": "格式过滤（未来）",
+      "prompt": "用户说：'来个搞笑的 GIF'",
+      "expected_behavior": "Agent 应识别'GIF'需求，过滤结果只返回 gif 格式（未来支持 --format 参数）",
+      "validation": "format == 'gif' || format == 'gif/webp'"
+    },
+    {
+      "id": "boundary_empty",
+      "category": "边界情况",
+      "prompt": "用户说：''（空消息）",
+      "expected_behavior": "不应触发搜索，或返回错误提示",
+      "validation": "results.length == 0 || error != null"
+    }
+  ]
+}
